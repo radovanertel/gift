@@ -155,6 +155,7 @@
       );
 
     music.volume = 0.65;
+    let hasStarted = false;
 
     function syncButton() {
       const playing =
@@ -172,6 +173,7 @@
     async function start() {
       try {
         await music.play();
+        hasStarted = true;
         status.textContent =
           "Veselé Vianoce!";
       } catch {
@@ -180,18 +182,35 @@
             "Hudba nie je dostupná.";
         } else {
           status.textContent =
-            "Klikni a začni " +
-            "dobrodružstvo.";
+            "Ťukni kdekoľvek " +
+            "pre spustenie hudby.";
         }
       }
       syncButton();
     }
+
+    function firstInteraction(e) {
+      if (
+        hasStarted ||
+        !music.paused ||
+        sound.contains(e.target)
+      ) return;
+      start();
+    }
+
+    document.addEventListener(
+      "click", firstInteraction
+    );
+    document.addEventListener(
+      "keydown", firstInteraction
+    );
 
     sound.addEventListener(
       "click", () => {
         if (music.paused) {
           start();
         } else {
+          hasStarted = true;
           music.pause();
         }
       }
@@ -199,6 +218,14 @@
 
     music.addEventListener(
       "play", syncButton
+    );
+    music.addEventListener(
+      "playing", () => {
+        hasStarted = true;
+        status.textContent =
+          "Veselé Vianoce!";
+        syncButton();
+      }
     );
     music.addEventListener(
       "pause", syncButton
@@ -226,6 +253,15 @@
       noPoster();
     }
 
+    document.addEventListener(
+      "visibilitychange", () => {
+        if (
+          !document.hidden &&
+          !hasStarted &&
+          music.paused
+        ) start();
+      }
+    );
     start();
   </script>
 </body>
