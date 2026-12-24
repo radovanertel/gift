@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta
+    name="viewport"
+    content="width=device-width,
+      initial-scale=1">
+  <meta
+    name="theme-color"
+    content="#10120d">
+  <title>Miňovo dobrodružstvo</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(
+          ellipse at 50% 0%,
+          #554021, #10120d 70%
+        );
+      color: #f7e6bf;
+      font-family:
+        Georgia, serif;
+      padding: 18px;
+    }
+
+    main {
+      width: min(100%, 560px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .poster {
+      width: 100%;
+      max-height: 82svh;
+      object-fit: contain;
+      display: block;
+      border-radius: 12px;
+      box-shadow:
+        0 14px 50px #000b,
+        0 0 24px #d29b3033;
+    }
+
+    .missing {
+      width: 100%;
+      min-height: 45vh;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ad873c;
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    h1 {
+      font-size:
+        clamp(1.2rem, 4vw, 2rem);
+      margin: 0;
+      letter-spacing: .02em;
+      color: #ffe2a1;
+    }
+
+    button {
+      font: inherit;
+      font-weight: bold;
+      padding: .8rem 1.4rem;
+      border-radius: 99px;
+      border: 1px solid #edc16c;
+      background: #e4b45c;
+      color: #21180d;
+      cursor: pointer;
+      box-shadow:
+        0 4px 20px #0006;
+    }
+    button:hover {
+      background: #f6db9d;
+    }
+    button:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 4px;
+    }
+
+    #status {
+      color: #dbd0b6;
+      font-size: .9rem;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Miňo, dobrodružstvo začína!</h1>
+    <img
+      id="poster"
+      class="poster"
+      src="poster.png"
+      alt="Miňo ako Indiana Jones">
+    <div
+      id="missing"
+      class="missing"
+      hidden>
+      Plagát sa pripravuje.
+    </div>
+
+    <audio
+      id="music"
+      autoplay loop
+      preload="auto"
+      src="theme.mp3">
+    </audio>
+    <button
+      id="sound"
+      type="button"
+      aria-pressed="false">
+      ▶ Pustiť hudbu
+    </button>
+    <p
+      id="status"
+      role="status">
+      Veselé Vianoce!
+    </p>
+  </main>
+
+  <script>
+    const music =
+      document.getElementById(
+        "music"
+      );
+    const sound =
+      document.getElementById(
+        "sound"
+      );
+    const status =
+      document.getElementById(
+        "status"
+      );
+    const poster =
+      document.getElementById(
+        "poster"
+      );
+    const missing =
+      document.getElementById(
+        "missing"
+      );
+
+    music.volume = 0.65;
+
+    function syncButton() {
+      const playing =
+        !music.paused;
+      sound.textContent =
+        playing
+          ? "Ⅱ Zastaviť hudbu"
+          : "▶ Pustiť hudbu";
+      sound.setAttribute(
+        "aria-pressed",
+        String(playing)
+      );
+    }
+
+    async function start() {
+      try {
+        await music.play();
+        status.textContent =
+          "Veselé Vianoce!";
+      } catch {
+        if (music.error) {
+          status.textContent =
+            "Hudba nie je dostupná.";
+        } else {
+          status.textContent =
+            "Klikni a začni " +
+            "dobrodružstvo.";
+        }
+      }
+      syncButton();
+    }
+
+    sound.addEventListener(
+      "click", () => {
+        if (music.paused) {
+          start();
+        } else {
+          music.pause();
+        }
+      }
+    );
+
+    music.addEventListener(
+      "play", syncButton
+    );
+    music.addEventListener(
+      "pause", syncButton
+    );
+    music.addEventListener(
+      "error", () => {
+        status.textContent =
+          "Hudba nie je dostupná.";
+        syncButton();
+      }
+    );
+
+    function noPoster() {
+      poster.hidden = true;
+      missing.hidden = false;
+    }
+
+    poster.addEventListener(
+      "error", noPoster
+    );
+    if (
+      poster.complete &&
+      !poster.naturalWidth
+    ) {
+      noPoster();
+    }
+
+    start();
+  </script>
+</body>
+</html>
